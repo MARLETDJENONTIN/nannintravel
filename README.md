@@ -24,6 +24,12 @@ npm run preview
 
 Le dossier de production est `dist/`.
 
+## Pages département
+
+Chaque département dispose de sa propre page (`/departements/<slug>`) avec : présentation, services détaillés, avantages clients, conditions d’accès, bouton « Demander un devis » (le département est pré-sélectionné dans le formulaire) et bouton WhatsApp dédié.
+
+Les contenus sont centralisés dans `src/data.js` : `presentation`, `services`, `advantages`, `conditions` et, pour la mobilité internationale, un `notice` sur les services de visa (assistance uniquement, sans garantie d’obtention).
+
 ## Personnalisation
 
 - Les départements et les textes se trouvent dans `src/data.js`.

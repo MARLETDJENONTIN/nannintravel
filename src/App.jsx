@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { Menu, X, Phone, Mail, MapPin, Facebook, Linkedin, Youtube, ArrowRight, Plane, MessageCircle, ChevronDown, Send } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
+import { Menu, X, Phone, Mail, MapPin, Facebook, Linkedin, Youtube, ArrowRight, ArrowLeft, Plane, MessageCircle, ChevronDown, Send, CheckCircle2, ClipboardCheck, Info, Sparkles } from "lucide-react";
 import { departments, values } from "./data";
 
 const waNumber = "22996895780"; // Numéro WhatsApp officiel : +229 96 89 57 80 (format international sans « + » pour wa.me).
@@ -34,14 +34,14 @@ function Header() {
         </Link>
         <button className="mobile-menu" onClick={() => setOpen(!open)} aria-label="Ouvrir le menu">{open ? <X/> : <Menu/>}</button>
         <nav className={open ? "nav open" : "nav"}>
-          <a className="active" href="#accueil" onClick={() => setOpen(false)}>Accueil</a>
-          <a href="#apropos" onClick={() => setOpen(false)}>À propos</a>
-          <a href="#pourquoi" onClick={() => setOpen(false)}>Pourquoi nous ?</a>
-          <a href="#departements" onClick={() => setOpen(false)}>Nos départements <ChevronDown size={12}/></a>
-          <a href="#partenaires" onClick={() => setOpen(false)}>Nos partenaires</a>
-          <a href="#actualites" onClick={() => setOpen(false)}>Actualités</a>
-          <a href="#devis" onClick={() => setOpen(false)}>Demander un devis</a>
-          <a href="#contact" onClick={() => setOpen(false)}>Contact</a>
+          <Link className="active" to="/#accueil" onClick={() => setOpen(false)}>Accueil</Link>
+          <Link to="/#apropos" onClick={() => setOpen(false)}>À propos</Link>
+          <Link to="/#pourquoi" onClick={() => setOpen(false)}>Pourquoi nous ?</Link>
+          <Link to="/#departements" onClick={() => setOpen(false)}>Nos départements <ChevronDown size={12}/></Link>
+          <Link to="/#partenaires" onClick={() => setOpen(false)}>Nos partenaires</Link>
+          <Link to="/#actualites" onClick={() => setOpen(false)}>Actualités</Link>
+          <Link to="/#devis" onClick={() => setOpen(false)}>Demander un devis</Link>
+          <Link to="/#contact" onClick={() => setOpen(false)}>Contact</Link>
         </nav>
       </div>
     </header>
@@ -79,6 +79,8 @@ function About() {
         <span className="eyebrow">QUI SOMMES-NOUS ?</span>
         <h2>À propos de <em>NAN NIN GROUP</em></h2>
         <p>Basé à Cotonou, au Bénin, NAN NIN GROUP est un groupe multiservices dédié à vos projets de voyage, d’études, de mobilité et de formation. Cinq expertises complémentaires réunies au sein d’un même partenaire de confiance, au service de votre réussite.</p>
+        <h3 className="about-vision-title">5 départements, une vision commune</h3>
+        <p className="about-vision-text">Faciliter les voyages, recruter et accompagner la mobilité, former, simplifier les démarches et assister à la création, à la gestion et au développement des entreprises.</p>
         <ul className="about-list">
           <li>Un interlocuteur unique pour des besoins variés</li>
           <li>Un accompagnement administratif complet (formalités, ANIP)</li>
@@ -101,7 +103,7 @@ function Departments() {
       <div className="department-grid">
         {departments.map((d) => <article className="department-card" key={d.number}>
           <div className="department-image"><img src={d.image} alt={d.title}/><span className="department-icon">{d.icon}</span><span className="department-number">{d.number}</span></div>
-          <div className="department-body"><small>{d.subtitle}</small><h3>{d.title}</h3><p>{d.description}</p><a href="#devis">En savoir plus <ArrowRight size={15}/></a></div>
+          <div className="department-body"><small>{d.subtitle}</small><h3>{d.title}</h3><p>{d.description}</p><Link to={"/departements/" + d.slug}>En savoir plus <ArrowRight size={15}/></Link></div>
         </article>)}
       </div>
     </div>
@@ -140,6 +142,7 @@ function TestimonialsNews() {
 
 function QuoteContact() {
   const [sent, setSent] = useState(false);
+  const selectedService = new URLSearchParams(window.location.search).get("service") || "";
   const submit = (e) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -159,7 +162,7 @@ function QuoteContact() {
     <form className="quote-form" onSubmit={submit} id="contact"><h3>Demander un devis</h3><p>Décrivez-nous votre besoin, nous vous répondrons.</p>
       <label>Nom complet<input name="name" required placeholder="Votre nom"/></label>
       <label>Email<input name="email" type="email" required placeholder="vous@exemple.com"/></label>
-      <label>Département<select name="service" defaultValue=""><option value="" disabled>Choisir un service</option>{departments.map(d=><option key={d.number}>{d.title}</option>)}</select></label>
+      <label>Département<select name="service" defaultValue={selectedService}><option value="" disabled>Choisir un service</option>{departments.map(d=><option key={d.number}>{d.title}</option>)}</select></label>
       <label>Votre message<textarea name="message" required rows="4" placeholder="Parlez-nous de votre projet..."/></label>
       <button className="btn btn-red submit-btn" type="submit"><Send size={16}/> Envoyer ma demande</button>
       {sent && <small className="form-note">Votre application email va s’ouvrir pour envoyer la demande.</small>}
@@ -173,13 +176,113 @@ function Footer() {
     <div className="container footer-main">
       <div className="footer-brand"><div className="brand-mark"><span>🌐</span><Plane size={23}/></div><div><strong>NAN NIN <b>GROUP</b></strong><small>L’avenir se construit avec vous.</small></div><p>Un groupe multiservices pour accompagner vos ambitions au Bénin et à l’international.</p></div>
       <div><h4>Nos coordonnées</h4><a href="tel:+22996591818"><Phone size={14}/> Bureau : +229 96 59 18 18</a><a href={whatsappLink} target="_blank" rel="noreferrer"><MessageCircle size={14}/> WhatsApp : +229 96 89 57 80</a><a href="mailto:contact@nanningroup.com"><Mail size={14}/> contact@nanningroup.com</a><a href="mailto:mobility@nanningroup.com"><Mail size={14}/> mobility@nanningroup.com</a><p><MapPin size={14}/> Cotonou, Bénin</p></div>
-      <div><h4>Liens utiles</h4><a href="#apropos">À propos</a><a href="#departements">Nos départements</a><a href="#partenaires">Nos partenaires</a><a href="#devis">Demander un devis</a></div>
+      <div><h4>Liens utiles</h4><Link to="/#apropos">À propos</Link><Link to="/#departements">Nos départements</Link><Link to="/#partenaires">Nos partenaires</Link><Link to="/#devis">Demander un devis</Link></div>
       <div id="social"><h4>Suivez-nous</h4><div className="socials"><a href="#social"><Facebook/></a><a href="#social"><Linkedin/></a><a href="#social"><Youtube/></a><a href={whatsappLink} target="_blank" rel="noreferrer"><MessageCircle/></a></div></div>
     </div>
     <div className="footer-bottom"><div className="container"><span>© {new Date().getFullYear()} NANNIN GROUP. Tous droits réservés.</span><span><a href="#legal">Mentions légales</a> · <a href="#privacy">Politique de confidentialité</a></span><em>L’avenir se construit avec vous.</em></div></div>
   </footer>;
 }
 
+function useHashScroll() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) { window.scrollTo(0, 0); return; }
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }, [hash]);
+}
+
 export default function App() {
+  useHashScroll();
   return <><Header/><main><Hero/><About/><Departments/><WhyUs/><Partners/><TestimonialsNews/><QuoteContact/></main><Footer/><a className="floating-whatsapp" href={whatsappLink} target="_blank" rel="noreferrer" aria-label="Contacter sur WhatsApp"><MessageCircle/><span>Contactez-nous<br/>sur WhatsApp</span></a></>;
+}
+
+export function DepartmentPage() {
+  const { slug } = useParams();
+  useEffect(() => { window.scrollTo(0, 0); }, [slug]);
+  const department = departments.find((d) => d.slug === slug);
+  if (!department) return <Navigate to="/" replace />;
+
+  const departmentWhatsapp = `https://wa.me/${waNumber}?text=${encodeURIComponent(`Bonjour NANNIN GROUP, je souhaite obtenir des informations sur ${department.title}.`)}`;
+  const quoteLink = `/?service=${encodeURIComponent(department.title)}#devis`;
+
+  return <>
+    <Header/>
+    <main className="department-page">
+      <section className="dept-hero">
+        <div className="dept-hero-bg" style={{ backgroundImage: `linear-gradient(90deg,rgba(6,36,81,.96) 0%,rgba(6,36,81,.78) 55%,rgba(6,36,81,.35) 100%),url("${department.image}")` }}/>
+        <div className="container dept-hero-inner">
+          <nav className="breadcrumb"><Link to="/">Accueil</Link><span>/</span><Link to="/#departements">Nos départements</Link><span>/</span><strong>{department.title}</strong></nav>
+          <span className="dept-badge">Département {department.number}</span>
+          <h1>{department.title}</h1>
+          <p className="dept-subtitle">{department.subtitle}</p>
+          <p className="dept-lead">{department.presentation}</p>
+          <div className="dept-hero-actions">
+            <Link className="btn btn-red" to={quoteLink}><Send size={16}/> Demander un devis</Link>
+            <a className="btn btn-whatsapp" href={departmentWhatsapp} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Contacter ce département</a>
+          </div>
+        </div>
+      </section>
+
+      <section className="section dept-intro">
+        <div className="container dept-intro-grid">
+          <div>
+            <div className="section-heading left"><span></span><h2>Présentation</h2></div>
+            <p className="dept-text">{department.presentation}</p>
+            <p className="dept-text">Au sein de NANNIN GROUP, ce département s’appuie sur une équipe attentive et sur un réseau de partenaires fiables pour vous offrir un accompagnement clair, personnalisé et sécurisé.</p>
+            {department.notice && <div className="dept-notice"><Info size={18}/><p>{department.notice}</p></div>}
+          </div>
+          <div className="dept-intro-media">
+            <img src={department.image} alt={department.title}/>
+            <div className="dept-intro-tag"><Sparkles size={16}/> {department.subtitle}</div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section dept-services">
+        <div className="container">
+          <div className="section-heading"><span></span><div><h2>Nos services détaillés</h2><p>{department.subtitle}</p></div><span></span></div>
+          <div className="service-grid">
+            {department.services.map((service, i) => <article className="service-card" key={i}>
+              <span className="service-index">{String(i + 1).padStart(2, "0")}</span>
+              <p>{service}</p>
+            </article>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="section dept-advantages">
+        <div className="container">
+          <div className="section-heading"><span></span><div><h2>Vos avantages</h2><p>Pourquoi nous confier votre projet ?</p></div><span></span></div>
+          <div className="advantage-list">
+            {department.advantages.map((advantage, i) => <div className="advantage" key={i}><CheckCircle2 size={20}/><span>{advantage}</span></div>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="section dept-conditions">
+        <div className="container">
+          <div className="section-heading"><span></span><div><h2>Conditions d’accès aux prestations</h2><p>Les informations à prévoir pour bien démarrer</p></div><span></span></div>
+          <ul className="condition-list">
+            {department.conditions.map((condition, i) => <li key={i}><ClipboardCheck size={19}/><span>{condition}</span></li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section className="dept-cta">
+        <div className="container">
+          <span className="eyebrow">UN PROJET EN TÊTE ?</span>
+          <h2>Parlons de votre besoin avec {department.title}</h2>
+          <p>Notre équipe vous répond rapidement et vous propose une solution adaptée.</p>
+          <div className="dept-hero-actions">
+            <Link className="btn btn-red" to={quoteLink}><Send size={16}/> Demander un devis</Link>
+            <a className="btn btn-outline light" href={departmentWhatsapp} target="_blank" rel="noreferrer"><MessageCircle className="whatsapp"/> Écrire sur WhatsApp</a>
+          </div>
+          <Link className="dept-back" to="/#departements"><ArrowLeft size={14}/> Retour à tous les départements</Link>
+        </div>
+      </section>
+    </main>
+    <Footer/>
+    <a className="floating-whatsapp" href={departmentWhatsapp} target="_blank" rel="noreferrer" aria-label="Contacter sur WhatsApp"><MessageCircle/><span>Contactez-nous<br/>sur WhatsApp</span></a>
+  </>;
 }
