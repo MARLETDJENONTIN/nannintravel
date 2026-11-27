@@ -29,7 +29,7 @@ function Header() {
     <header className="main-header">
       <div className="container nav-wrap">
         <Link className="brand" to="/" onClick={() => setOpen(false)}>
-          <div className="brand-mark"><span>🌐</span><Plane size={24}/></div>
+          <div className="brand-mark"><img src="/logo.jpeg" alt="Logo NAN NIN GROUP"/></div>
           <div><strong>NAN NIN <b>GROUP</b></strong><small>L’avenir se construit avec vous.</small></div>
         </Link>
         <button className="mobile-menu" onClick={() => setOpen(!open)} aria-label="Ouvrir le menu">{open ? <X/> : <Menu/>}</button>
@@ -174,7 +174,7 @@ function QuoteContact() {
 function Footer() {
   return <footer className="footer">
     <div className="container footer-main">
-      <div className="footer-brand"><div className="brand-mark"><span>🌐</span><Plane size={23}/></div><div><strong>NAN NIN <b>GROUP</b></strong><small>L’avenir se construit avec vous.</small></div><p>Un groupe multiservices pour accompagner vos ambitions au Bénin et à l’international.</p></div>
+      <div className="footer-brand"><div className="brand-mark"><img src="/logo.jpeg" alt="Logo NAN NIN GROUP"/></div><div><strong>NAN NIN <b>GROUP</b></strong><small>L’avenir se construit avec vous.</small></div><p>Un groupe multiservices pour accompagner vos ambitions au Bénin et à l’international.</p></div>
       <div><h4>Nos coordonnées</h4><a href="tel:+22996591818"><Phone size={14}/> Bureau : +229 96 59 18 18</a><a href={whatsappLink} target="_blank" rel="noreferrer"><MessageCircle size={14}/> WhatsApp : +229 96 89 57 80</a><a href="mailto:contact@nanningroup.com"><Mail size={14}/> contact@nanningroup.com</a><a href="mailto:mobility@nanningroup.com"><Mail size={14}/> mobility@nanningroup.com</a><p><MapPin size={14}/> Cotonou, Bénin</p></div>
       <div><h4>Liens utiles</h4><Link to="/#apropos">À propos</Link><Link to="/#departements">Nos départements</Link><Link to="/#partenaires">Nos partenaires</Link><Link to="/#devis">Demander un devis</Link></div>
       <div id="social"><h4>Suivez-nous</h4><div className="socials"><a href="#social"><Facebook/></a><a href="#social"><Linkedin/></a><a href="#social"><Youtube/></a><a href={whatsappLink} target="_blank" rel="noreferrer"><MessageCircle/></a></div></div>
