@@ -30,6 +30,10 @@ Chaque département dispose de sa propre page (`/departements/<slug>`) avec : pr
 
 Les contenus sont centralisés dans `src/data.js` : `presentation`, `services`, `advantages`, `conditions` et, pour la mobilité internationale, un `notice` sur les services de visa (assistance uniquement, sans garantie d’obtention).
 
+## Programme Canada
+
+La page `/programme-canada` contient le programme agricole et agroalimentaire Canada (professions TEER 5) : engagements, profils éligibles, processus légal en 5 étapes, employeurs partenaires, modèle de CV canadien, avertissement légal CICC/IRCC et FAQ. Le contenu est centralisé dans `src/canadaData.js` et un accès est proposé depuis la page « Mobilité internationale ». Le numéro WhatsApp figurant dans le document source étant un exemple, le numéro officiel du site est utilisé.
+
 ## Personnalisation
 
 - Les départements et les textes se trouvent dans `src/data.js`.

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { Menu, X, Phone, Mail, MapPin, Facebook, Linkedin, Youtube, ArrowRight, ArrowLeft, Plane, MessageCircle, ChevronDown, Send, CheckCircle2, ClipboardCheck, Info, Sparkles } from "lucide-react";
 import { departments, values } from "./data";
+import { canadaProgram, canadaHeroImage } from "./canadaData";
 
 const waNumber = "22996895780"; // Numéro WhatsApp officiel : +229 96 89 57 80 (format international sans « + » pour wa.me).
 const whatsappLink = `https://wa.me/${waNumber}?text=${encodeURIComponent("Bonjour NANNIN GROUP, je souhaite obtenir des informations.")}`;
@@ -176,7 +177,7 @@ function Footer() {
     <div className="container footer-main">
       <div className="footer-brand"><div className="brand-mark"><img src="/logo.jpeg" alt="Logo NAN NIN GROUP"/></div><div><strong>NAN NIN <b>GROUP</b></strong><small>L’avenir se construit avec vous.</small></div><p>Un groupe multiservices pour accompagner vos ambitions au Bénin et à l’international.</p></div>
       <div><h4>Nos coordonnées</h4><a href="tel:+22996591818"><Phone size={14}/> Bureau : +229 96 59 18 18</a><a href={whatsappLink} target="_blank" rel="noreferrer"><MessageCircle size={14}/> WhatsApp : +229 96 89 57 80</a><a href="mailto:contact@nanningroup.com"><Mail size={14}/> contact@nanningroup.com</a><a href="mailto:mobility@nanningroup.com"><Mail size={14}/> mobility@nanningroup.com</a><p><MapPin size={14}/> Cotonou, Bénin</p></div>
-      <div><h4>Liens utiles</h4><Link to="/#apropos">À propos</Link><Link to="/#departements">Nos départements</Link><Link to="/#partenaires">Nos partenaires</Link><Link to="/#devis">Demander un devis</Link></div>
+      <div><h4>Liens utiles</h4><Link to="/#apropos">À propos</Link><Link to="/#departements">Nos départements</Link><Link to="/programme-canada">Programme Canada</Link><Link to="/#partenaires">Nos partenaires</Link><Link to="/#devis">Demander un devis</Link></div>
       <div id="social"><h4>Suivez-nous</h4><div className="socials"><a href="#social"><Facebook/></a><a href="#social"><Linkedin/></a><a href="#social"><Youtube/></a><a href={whatsappLink} target="_blank" rel="noreferrer"><MessageCircle/></a></div></div>
     </div>
     <div className="footer-bottom"><div className="container"><span>© {new Date().getFullYear()} NANNIN GROUP. Tous droits réservés.</span><span><a href="#legal">Mentions légales</a> · <a href="#privacy">Politique de confidentialité</a></span><em>L’avenir se construit avec vous.</em></div></div>
@@ -251,6 +252,17 @@ export function DepartmentPage() {
         </div>
       </section>
 
+      {department.slug === "mobilite-internationale" && <section className="canada-teaser">
+        <div className="container canada-teaser-inner">
+          <div>
+            <span className="eyebrow">PROGRAMME DÉDIÉ</span>
+            <h2>Travaillez au Canada : programme agricole &amp; agroalimentaire</h2>
+            <p>Recrutement éthique pour les professions TEER 5 (CNP 85100, 85101, 95109) : voie légale avec employeur désigné, EIMT et permis de travail fermé. Profils éligibles, processus en 5 étapes et engagements transparents.</p>
+          </div>
+          <Link className="btn btn-red" to="/programme-canada">Découvrir le programme <ArrowRight size={15}/></Link>
+        </div>
+      </section>}
+
       <section className="section dept-advantages">
         <div className="container">
           <div className="section-heading"><span></span><div><h2>Vos avantages</h2><p>Pourquoi nous confier votre projet ?</p></div><span></span></div>
@@ -284,5 +296,114 @@ export function DepartmentPage() {
     </main>
     <Footer/>
     <a className="floating-whatsapp" href={departmentWhatsapp} target="_blank" rel="noreferrer" aria-label="Contacter sur WhatsApp"><MessageCircle/><span>Contactez-nous<br/>sur WhatsApp</span></a>
+  </>;
+}
+
+export function CanadaPage() {
+  useEffect(() => { window.scrollTo(0, 0); }, []);
+  const p = canadaProgram;
+  const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent("Bonjour NANNIN GROUP, je souhaite vérifier mon éligibilité au programme agricole Canada.")}`;
+  const quoteLink = `/?service=${encodeURIComponent("Mobilité internationale")}#devis`;
+
+  return <>
+    <Header/>
+    <main>
+      <section className="dept-hero canada-hero">
+        <div className="dept-hero-bg" style={{ backgroundImage: `linear-gradient(90deg,rgba(6,36,81,.96) 0%,rgba(6,36,81,.82) 55%,rgba(6,36,81,.45) 100%),url("${canadaHeroImage}")` }}/>
+        <div className="container dept-hero-inner">
+          <nav className="breadcrumb"><Link to="/">Accueil</Link><span>/</span><Link to="/departements/mobilite-internationale">Mobilité internationale</Link><span>/</span><strong>Programme Canada</strong></nav>
+          <span className="dept-badge">{p.badge}</span>
+          <h1>{p.title1}<br/>{p.title2}</h1>
+          <p className="dept-subtitle">{p.title3}</p>
+          <p className="dept-lead">{p.subtitle}</p>
+          <div className="canada-pills">{p.pills.map((pill) => <span key={pill}>{pill}</span>)}</div>
+          <div className="dept-hero-actions">
+            <Link className="btn btn-red" to={quoteLink}>Vérifier mon éligibilité <ArrowRight size={16}/></Link>
+            <a className="btn btn-whatsapp" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Parler sur WhatsApp</a>
+          </div>
+          <div className="canada-stats">{p.stats.map((s) => <div key={s.k}><strong>{s.k}</strong><span>{s.v}</span></div>)}</div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="section-heading"><span></span><div><h2>{p.mission.title}</h2><p>{p.mission.label}</p></div><span></span></div>
+          <div className="canada-prose"><p>{p.mission.p1}</p><p>{p.mission.p2}</p></div>
+          <div className="canada-cards">{p.mission.cards.map((c) => <article className="canada-card" key={c.t}><span className="canada-card-icon">{c.icon}</span><h3>{c.t}</h3><p>{c.d}</p></article>)}</div>
+        </div>
+      </section>
+
+      <section className="section dept-services">
+        <div className="container">
+          <div className="section-heading"><span></span><div><h2>{p.eligible.title}</h2><p>{p.eligible.label} — {p.eligible.subtitle}</p></div><span></span></div>
+          <div className="profile-grid">{p.eligible.profiles.map((pr) => <article className="profile-card" key={pr.code}><span className="profile-code">{pr.code}</span><h3>{pr.role}</h3><ul>{pr.points.map((pt, i) => <li key={i}>{pt}</li>)}</ul></article>)}</div>
+          <div className="canada-checklist"><h3><ClipboardCheck size={18}/> {p.eligible.checklist.t}</h3><ul className="condition-list">{p.eligible.checklist.items.map((it, i) => <li key={i}><CheckCircle2 size={18}/><span>{it}</span></li>)}</ul></div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="section-heading"><span></span><div><h2>{p.process.title}</h2><p>{p.process.label}</p></div><span></span></div>
+          <div className="process-list">{p.process.steps.map((s) => <article className="process-step" key={s.n}><span className="process-number">{s.n}</span><div><h3>{s.t}</h3><p>{s.d}</p></div><span className="process-dur">{s.dur}</span></article>)}</div>
+        </div>
+      </section>
+
+      <section className="section dept-advantages">
+        <div className="container">
+          <div className="section-heading"><span></span><div><h2>{p.doDont.title}</h2><p>Nos engagements</p></div><span></span></div>
+          <div className="do-dont-grid">
+            <div><h3 className="do-title">✓ Ce que nous faisons</h3><ul className="do-dont-list">{p.doDont.do.map((x, i) => <li key={i}><CheckCircle2 size={18}/><span>{x}</span></li>)}</ul></div>
+            <div><h3 className="dont-title">✕ Ce que nous ne faisons pas</h3><ul className="do-dont-list">{p.doDont.dont.map((x, i) => <li key={i}><X size={18}/><span>{x}</span></li>)}</ul></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="section-heading"><span></span><div><h2>{p.partners.title}</h2><p>{p.partners.label}</p></div><span></span></div>
+          <p className="canada-note">{p.partners.note}</p>
+          <div className="employer-grid">{p.partners.list.map((e) => <article className="employer-card" key={e.name}><h3>{e.name}</h3><p>{e.loc}</p><small>{e.sector}</small><span>CNP {e.need}</span></article>)}</div>
+        </div>
+      </section>
+
+      <section className="section dept-services">
+        <div className="container">
+          <div className="section-heading"><span></span><div><h2>{p.cv.title}</h2><p>{p.cv.label}</p></div><span></span></div>
+          <p className="canada-note">{p.cv.p}</p>
+          <div className="service-grid">{p.cv.template.map((t, i) => <article className="service-card" key={i}><span className="service-index">{String(i + 1).padStart(2, "0")}</span><p>{t}</p></article>)}</div>
+          <h3 className="canada-subtitle">Préparation</h3>
+          <div className="advantage-list">{p.cv.prep.map((t, i) => <div className="advantage" key={i}><CheckCircle2 size={19}/><span>{t}</span></div>)}</div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="dept-notice canada-notice"><Info size={20}/><div><h3>{p.legal.title}</h3><p>{p.legal.text}</p><div className="canada-links">{p.legal.links.map((l) => <a key={l.h} href={l.h} target="_blank" rel="noreferrer">{l.l} ↗</a>)}</div></div></div>
+        </div>
+      </section>
+
+      <section className="section dept-services">
+        <div className="container">
+          <div className="section-heading"><span></span><div><h2>{p.faq.title}</h2><p>{p.faq.label}</p></div><span></span></div>
+          <div className="faq-list">{p.faq.items.map((f, i) => <details className="faq-item" key={i}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+        </div>
+      </section>
+
+      <section className="dept-cta">
+        <div className="container">
+          <span className="eyebrow">ÉLIGIBILITÉ</span>
+          <h2>{p.cta.title}</h2>
+          <p>{p.cta.subtitle}</p>
+          <div className="dept-hero-actions">
+            <a className="btn btn-whatsapp" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Discuter sur WhatsApp</a>
+            <Link className="btn btn-outline light" to={quoteLink}>Demander un devis</Link>
+          </div>
+          <div className="canada-cta-contacts"><a href={`mailto:${p.cta.email}`}>{p.cta.email}</a><span>·</span><span>{p.cta.address}</span></div>
+          <Link className="dept-back" to="/departements/mobilite-internationale"><ArrowLeft size={14}/> Retour à Mobilité internationale</Link>
+        </div>
+      </section>
+    </main>
+    <Footer/>
+    <a className="floating-whatsapp" href={waLink} target="_blank" rel="noreferrer" aria-label="Contacter sur WhatsApp"><MessageCircle/><span>Contactez-nous<br/>sur WhatsApp</span></a>
   </>;
 }
