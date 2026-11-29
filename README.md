@@ -34,6 +34,14 @@ Les contenus sont centralisés dans `src/data.js` : `presentation`, `services`, 
 
 La page `/programme-canada` contient le programme agricole et agroalimentaire Canada (professions TEER 5) : engagements, profils éligibles, processus légal en 5 étapes, employeurs partenaires, modèle de CV canadien, avertissement légal CICC/IRCC et FAQ. Le contenu est centralisé dans `src/canadaData.js` et un accès est proposé depuis la page « Mobilité internationale ». Le numéro WhatsApp figurant dans le document source étant un exemple, le numéro officiel du site est utilisé.
 
+## Test d’éligibilité Canada
+
+La page `/programme-canada/eligibilite` propose un parcours de recrutement en 10 questions éliminatoires (contenu dans `src/eligibilityData.js`) : passeport, expérience physique documentée, casier judiciaire, santé/endurance, situation familiale, anglais de base, finances, motivation, disponibilité et compréhension du modèle Nan Nin Travel.
+
+Le test affiche une question à la fois avec barre de progression, navigation précédent/suivant et un résultat indicatif. Neuf critères sont vérifiés automatiquement ; la motivation (Q8) est explicitement laissée à l’appréciation de l’équipe en entretien. Le résultat est transmissible en un clic sur le WhatsApp officiel avec le récapitulatif complet des réponses et les points à régulariser.
+
+Ce test est une auto-évaluation : il ne garantit ni visa ni EIMT (décision EDSC/IRCC) et ne remplace ni l’entretien ni la vérification des pièces par le CRIC partenaire.
+
 ## Personnalisation
 
 - Les départements et les textes se trouvent dans `src/data.js`.

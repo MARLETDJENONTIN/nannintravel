@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
-import { Menu, X, Phone, Mail, MapPin, Facebook, Linkedin, Youtube, ArrowRight, ArrowLeft, Plane, MessageCircle, ChevronDown, Send, CheckCircle2, ClipboardCheck, Info, Sparkles } from "lucide-react";
+import { Menu, X, Phone, Mail, MapPin, Facebook, Linkedin, Youtube, ArrowRight, ArrowLeft, Plane, MessageCircle, ChevronDown, Send, CheckCircle2, ClipboardCheck, Info, Sparkles, AlertTriangle, RotateCcw } from "lucide-react";
 import { departments, values } from "./data";
 import { canadaProgram, canadaHeroImage } from "./canadaData";
+import { eligibilityQuestions, eligibilityDisclaimer } from "./eligibilityData";
 
 const waNumber = "22996895780"; // Numéro WhatsApp officiel : +229 96 89 57 80 (format international sans « + » pour wa.me).
 const whatsappLink = `https://wa.me/${waNumber}?text=${encodeURIComponent("Bonjour NANNIN GROUP, je souhaite obtenir des informations.")}`;
@@ -177,7 +178,7 @@ function Footer() {
     <div className="container footer-main">
       <div className="footer-brand"><div className="brand-mark"><img src="/logo.jpeg" alt="Logo NAN NIN GROUP"/></div><div><strong>NAN NIN <b>GROUP</b></strong><small>L’avenir se construit avec vous.</small></div><p>Un groupe multiservices pour accompagner vos ambitions au Bénin et à l’international.</p></div>
       <div><h4>Nos coordonnées</h4><a href="tel:+22996591818"><Phone size={14}/> Bureau : +229 96 59 18 18</a><a href={whatsappLink} target="_blank" rel="noreferrer"><MessageCircle size={14}/> WhatsApp : +229 96 89 57 80</a><a href="mailto:contact@nanningroup.com"><Mail size={14}/> contact@nanningroup.com</a><a href="mailto:mobility@nanningroup.com"><Mail size={14}/> mobility@nanningroup.com</a><p><MapPin size={14}/> Cotonou, Bénin</p></div>
-      <div><h4>Liens utiles</h4><Link to="/#apropos">À propos</Link><Link to="/#departements">Nos départements</Link><Link to="/programme-canada">Programme Canada</Link><Link to="/#partenaires">Nos partenaires</Link><Link to="/#devis">Demander un devis</Link></div>
+      <div><h4>Liens utiles</h4><Link to="/#apropos">À propos</Link><Link to="/#departements">Nos départements</Link><Link to="/programme-canada">Programme Canada</Link><Link to="/programme-canada/eligibilite">Test d’éligibilité Canada</Link><Link to="/#partenaires">Nos partenaires</Link><Link to="/#devis">Demander un devis</Link></div>
       <div id="social"><h4>Suivez-nous</h4><div className="socials"><a href="#social"><Facebook/></a><a href="#social"><Linkedin/></a><a href="#social"><Youtube/></a><a href={whatsappLink} target="_blank" rel="noreferrer"><MessageCircle/></a></div></div>
     </div>
     <div className="footer-bottom"><div className="container"><span>© {new Date().getFullYear()} NANNIN GROUP. Tous droits réservés.</span><span><a href="#legal">Mentions légales</a> · <a href="#privacy">Politique de confidentialité</a></span><em>L’avenir se construit avec vous.</em></div></div>
@@ -259,7 +260,10 @@ export function DepartmentPage() {
             <h2>Travaillez au Canada : programme agricole &amp; agroalimentaire</h2>
             <p>Recrutement éthique pour les professions TEER 5 (CNP 85100, 85101, 95109) : voie légale avec employeur désigné, EIMT et permis de travail fermé. Profils éligibles, processus en 5 étapes et engagements transparents.</p>
           </div>
-          <Link className="btn btn-red" to="/programme-canada">Découvrir le programme <ArrowRight size={15}/></Link>
+          <div className="canada-teaser-actions">
+            <Link className="btn btn-red" to="/programme-canada">Découvrir le programme <ArrowRight size={15}/></Link>
+            <Link className="btn btn-outline" to="/programme-canada/eligibilite">Tester mon éligibilité <ArrowRight size={15}/></Link>
+          </div>
         </div>
       </section>}
 
@@ -318,7 +322,7 @@ export function CanadaPage() {
           <p className="dept-lead">{p.subtitle}</p>
           <div className="canada-pills">{p.pills.map((pill) => <span key={pill}>{pill}</span>)}</div>
           <div className="dept-hero-actions">
-            <Link className="btn btn-red" to={quoteLink}>Vérifier mon éligibilité <ArrowRight size={16}/></Link>
+            <Link className="btn btn-red" to="/programme-canada/eligibilite">Vérifier mon éligibilité <ArrowRight size={16}/></Link>
             <a className="btn btn-whatsapp" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Parler sur WhatsApp</a>
           </div>
           <div className="canada-stats">{p.stats.map((s) => <div key={s.k}><strong>{s.k}</strong><span>{s.v}</span></div>)}</div>
@@ -395,6 +399,7 @@ export function CanadaPage() {
           <h2>{p.cta.title}</h2>
           <p>{p.cta.subtitle}</p>
           <div className="dept-hero-actions">
+            <Link className="btn btn-red" to="/programme-canada/eligibilite">Faire le test d’éligibilité <ArrowRight size={16}/></Link>
             <a className="btn btn-whatsapp" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Discuter sur WhatsApp</a>
             <Link className="btn btn-outline light" to={quoteLink}>Demander un devis</Link>
           </div>
@@ -405,5 +410,242 @@ export function CanadaPage() {
     </main>
     <Footer/>
     <a className="floating-whatsapp" href={waLink} target="_blank" rel="noreferrer" aria-label="Contacter sur WhatsApp"><MessageCircle/><span>Contactez-nous<br/>sur WhatsApp</span></a>
+  </>;
+}
+
+/* ===== Test d’auto-éligibilité (programme agricole Canada) ===== */
+const normalizeAnswer = (value) => String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+
+function questionAnswered(q, a) {
+  if (!a) return false;
+  if (q.type === "yesno") return a === "yes" || a === "no";
+  if (q.type === "proof") return normalizeAnswer(a.description).length >= 10 && ["yes", "no"].includes(a.proof);
+  if (q.type === "health") return ["yes", "no"].includes(a.capacity) && ["yes", "no"].includes(a.issues);
+  return normalizeAnswer(a).length > 0;
+}
+
+function evaluateAnswer(q, a) {
+  if (q.manual) return { ok: true, manual: true };
+  switch (q.type) {
+    case "yesno":
+      return { ok: a === q.good };
+    case "proof": {
+      const text = normalizeAnswer(a?.description);
+      return { ok: text.length >= 20 && /\d/.test(text) && a?.proof === "yes" };
+    }
+    case "health":
+      return { ok: a?.capacity === "yes" && a?.issues === "no" };
+    case "english": {
+      const text = normalizeAnswer(a);
+      return { ok: ["name", "farm", "lift", "25"].every((word) => text.includes(word)) };
+    }
+    case "model": {
+      const text = normalizeAnswer(a);
+      const understandsModel = ["employeur", "eimt", "cv", "cric", "permis"].every((word) => text.includes(word));
+      const noVisaSale = text.includes("visa") && ["pas", "jamais", "aucun"].some((word) => text.includes(word));
+      return { ok: understandsModel && noVisaSale };
+    }
+    default:
+      return { ok: normalizeAnswer(a).length > 0 };
+  }
+}
+
+function evaluateAll(answers) {
+  const details = eligibilityQuestions.map((q) => ({ q, a: answers[q.id], ...evaluateAnswer(q, answers[q.id]) }));
+  return {
+    details,
+    failures: details.filter((d) => !d.ok && !d.q.manual),
+    manual: details.filter((d) => d.q.manual),
+    passed: details.every((d) => d.ok)
+  };
+}
+
+function answerLabel(q, a) {
+  if (q.type === "yesno") return a === "yes" ? "Oui" : a === "no" ? "Non" : "Sans réponse";
+  if (q.type === "proof") return `${a?.description || "Sans réponse"}${a?.proof === "yes" ? " — preuves disponibles : oui" : a?.proof === "no" ? " — preuves disponibles : non" : ""}`;
+  if (q.type === "health") return `Capacité 10h / 25 kg : ${a?.capacity === "yes" ? "oui" : "non"} — Problèmes de santé : ${a?.issues === "yes" ? "oui" : "non"}`;
+  return a || "Sans réponse";
+}
+
+function resultMessage(result) {
+  const lines = [
+    "Bonjour NANNIN GROUP, je viens de terminer le test d’auto-éligibilité « Programme agricole Canada ».",
+    "",
+    `Résultat indicatif : ${result.passed ? "pré-qualification positive (motivation à valider en entretien)" : "profil à compléter"}.`,
+    "",
+    "MES RÉPONSES",
+    ...result.details.map((d) => `${d.q.id.toUpperCase()}. ${d.q.title} : ${answerLabel(d.q, d.a)}${d.q.manual ? " (à valider en entretien)" : d.ok ? " ✓" : " ✕"}`)
+  ];
+  if (result.failures.length) {
+    lines.push("", "POINTS À RÉGULARISER", ...result.failures.map((d) => `- ${d.q.title} : ${d.q.failText}`));
+  }
+  lines.push("", "Je souhaite échanger avec votre équipe pour vérifier mon dossier.", "", eligibilityDisclaimer);
+  return lines.join("\n");
+}
+
+export function EligibilityPage() {
+  useEffect(() => { window.scrollTo(0, 0); }, []);
+  const [step, setStep] = useState(-1); // -1 : introduction, 0..9 : questions, 10 : résultat
+  const [answers, setAnswers] = useState({});
+  const [attempted, setAttempted] = useState(false);
+
+  const total = eligibilityQuestions.length;
+  const q = eligibilityQuestions[step];
+  const current = q ? answers[q.id] : undefined;
+  const complete = q ? questionAnswered(q, current) : false;
+  const result = step === total ? evaluateAll(answers) : null;
+  const resultWaLink = result ? `https://wa.me/${waNumber}?text=${encodeURIComponent(resultMessage(result))}` : whatsappLink;
+
+  const setAnswer = (value) => setAnswers((prev) => ({ ...prev, [q.id]: value }));
+  const setField = (field, value) => setAnswers((prev) => ({ ...prev, [q.id]: { ...(prev[q.id] || {}), [field]: value } }));
+  const goTo = (nextStep) => { setStep(nextStep); setAttempted(false); window.scrollTo(0, 0); };
+  const startTest = () => { setAnswers({}); goTo(0); };
+  const restart = () => { setAnswers({}); goTo(-1); };
+  const next = () => {
+    if (!complete) { setAttempted(true); return; }
+    goTo(step + 1);
+  };
+
+  const choiceGroup = (legend, field) => <div className="elig-choice-wrap">
+    {legend && <span className=" elig-legend">{legend}</span>}
+    <div className="elig-choice-group">
+      {[["yes", "Oui"], ["no", "Non"]].map(([value, label]) => {
+        const selected = field ? current?.[field] === value : current === value;
+        return <button type="button" key={value} className={selected ? "elig-choice selected" : "elig-choice"} onClick={() => field ? setField(field, value) : setAnswer(value)}>{label}</button>;
+      })}
+    </div>
+  </div>;
+
+  return <>
+    <Header/>
+    <main className="eligibility-page">
+      {step === -1 && <>
+        <section className="dept-hero elig-hero">
+          <div className="dept-hero-bg" style={{ backgroundImage: `linear-gradient(90deg,rgba(6,36,81,.96) 0%,rgba(6,36,81,.8) 60%,rgba(6,36,81,.45) 100%),url("${canadaHeroImage}")` }}/>
+          <div className="container dept-hero-inner">
+            <nav className="breadcrumb"><Link to="/">Accueil</Link><span>/</span><Link to="/programme-canada">Programme Canada</Link><span>/</span><strong>Test d’éligibilité</strong></nav>
+            <span className="dept-badge">Test d’auto-éligibilité • 10 questions</span>
+            <h1>Votre profil correspond-il au programme agricole Canada ?</h1>
+            <p className="dept-subtitle">Une pré-qualification rapide, avant tout entretien.</p>
+            <p className="dept-lead">Répondez aux 10 questions éliminatoires : passeport, expérience documentée, santé, anglais de base, budget et compréhension du modèle. Vos réponses sont résumées et envoyées à notre équipe sur WhatsApp.</p>
+            <div className="dept-hero-actions">
+              <button className="btn btn-red" onClick={startTest}>Commencer le test <ArrowRight size={16}/></button>
+              <Link className="btn btn-outline light" to="/programme-canada"><ArrowLeft size={15}/> Retour au programme</Link>
+            </div>
+          </div>
+        </section>
+        <section className="section">
+          <div className="container">
+            <div className="section-heading"><span></span><div><h2>Comment ça marche ?</h2><p>10 questions, environ 5 minutes</p></div><span></span></div>
+            <div className="canada-cards">
+              <article className="canada-card"><span className="canada-card-icon">1</span><h3>Répondez honnêtement</h3><p>Chaque réponse est vérifiée automatiquement. Les critères bloquants sont signalés immédiatement.</p></article>
+              <article className="canada-card"><span className="canada-card-icon">2</span><h3>Recevez un résultat indicatif</h3><p>Un résumé clair de votre profil, avec les points à régulariser avant toute suite.</p></article>
+              <article className="canada-card"><span className="canada-card-icon">3</span><h3>Échangez avec notre équipe</h3><p>Envoyez le résumé sur WhatsApp. Vrai dossier et motivation sont confirmés en entretien.</p></article>
+            </div>
+            <div className="canada-checklist"><h3><ClipboardCheck size={18}/> Préparez ces éléments avant de commencer</h3><ul className="condition-list">
+              <li><CheckCircle2 size={18}/><span>Votre passeport biométrique (année d’expiration)</span></li>
+              <li><CheckCircle2 size={18}/><span>Une description de votre dernier travail physique (charge, heures)</span></li>
+              <li><CheckCircle2 size={18}/><span>Photos/vidéos de travail et attestation du patron avec son numéro</span></li>
+              <li><CheckCircle2 size={18}/><span>Le budget prévu (1 500 000 FCFA)</span></li>
+            </ul></div>
+            <div className="dept-notice elig-notice"><Info size={19}/><p>{eligibilityDisclaimer}</p></div>
+          </div>
+        </section>
+      </>}
+
+      {q && <>
+        <section className="section elig-section">
+          <div className="container elig-shell">
+            <nav className="breadcrumb dark"><Link to="/">Accueil</Link><span>/</span><Link to="/programme-canada">Programme Canada</Link><span>/</span><strong>Test d’éligibilité</strong></nav>
+            <div className="elig-top">
+              <div><span className="eyebrow">QUESTION {String(step + 1).padStart(2, "0")} SUR {total}</span><h1>{q.title}</h1></div>
+              <span className="elig-count">{step + 1}<small>/{total}</small></span>
+            </div>
+            <div className="elig-progress"><i style={{ width: `${((step + 1) / total) * 100}%` }}/></div>
+            <div className="elig-card">
+              <div className="elig-card-head">
+                <span className="elig-qnum">{String(step + 1).padStart(2, "0")}</span>
+                <div><h2>{q.text}</h2>{q.hint && <p className="elig-hint">{q.hint}</p>}</div>
+              </div>
+
+              <div className="elig-fields">
+                {q.type === "yesno" && choiceGroup("Choisissez une réponse")}
+
+                {q.type === "proof" && <>
+                  <label className="elig-label">Décrivez votre dernier travail physique
+                    <textarea rows="4" placeholder="Ex. : manœuvre sur une ferme, sacs de 25 kg, 8 h par jour, en extérieur…" value={current?.description || ""} onChange={(e) => setField("description", e.target.value)}/>
+                  </label>
+                  {choiceGroup("Avez-vous des photos/vidéos et une attestation de votre patron avec son numéro ?", "proof")}
+                </>}
+
+                {q.type === "health" && <>
+                  {choiceGroup("Pouvez-vous travailler 10h debout sous -10°C ou +35°C et soulever 25kg toute la journée ?", "capacity")}
+                  {choiceGroup("Avez-vous mal de dos chronique, hypertension ou problèmes respiratoires ?", "issues")}
+                </>}
+
+                {(q.type === "english" || q.type === "text" || q.type === "model") && <>
+                  <label className="elig-label">Votre réponse
+                    <textarea rows="3" placeholder={q.type === "english" ? "My name is…" : "Écrivez votre réponse avec vos mots…"} value={current || ""} onChange={(e) => setAnswer(e.target.value)}/>
+                  </label>
+                  {q.type === "model" && <div className="elig-expected"><strong>Réponse attendue :</strong> {q.expected}</div>}
+                  {q.manual && <small className="elig-manual-note">Cette réponse ne bloque pas le test : elle sera évaluée en entretien par notre équipe.</small>}
+                </>}
+              </div>
+
+              {attempted && !complete && <p className="elig-error"><AlertTriangle size={16}/> Veuillez répondre à cette question pour continuer.</p>}
+              {complete && !q.manual && !evaluateAnswer(q, current).ok && <p className="elig-live-fail"><AlertTriangle size={16}/> <span><strong>Ce critère bloque la pré-qualification.</strong> {q.failText}</span></p>}
+
+              <div className="elig-nav">
+                <button className="btn btn-outline" onClick={() => goTo(step - 1)}><ArrowLeft size={15}/> Précédent</button>
+                <button className="btn btn-red" onClick={next}>{step === total - 1 ? "Voir mon résultat" : "Question suivante"} <ArrowRight size={15}/></button>
+              </div>
+            </div>
+            <p className="elig-disclaimer">{eligibilityDisclaimer}</p>
+          </div>
+        </section>
+      </>}
+
+      {result && <>
+        <section className="section elig-result-section">
+          <div className="container elig-shell">
+            <nav className="breadcrumb dark"><Link to="/">Accueil</Link><span>/</span><Link to="/programme-canada">Programme Canada</Link><span>/</span><strong>Résultat</strong></nav>
+            <div className={result.passed ? "elig-result-banner ok" : "elig-result-banner fail"}>
+              <span className="elig-result-icon">{result.passed ? <CheckCircle2 size={30}/> : <AlertTriangle size={30}/>}</span>
+              <div>
+                <span className="eyebrow">RÉSULTAT INDICATIF</span>
+                <h1>{result.passed ? "Pré-qualification positive" : "Profil à compléter"}</h1>
+                <p>{result.passed
+                  ? "Vos réponses automatiques sont compatibles avec le programme. Votre motivation (Q8) et vos pièces justificatives restent à valider en entretien avec notre équipe et le CRIC partenaire."
+                  : "Certains critères éliminatoires ne sont pas remplis. Vous pouvez régulariser ces points puis refaire le test, ou contacter notre équipe pour examiner votre situation."}</p>
+              </div>
+            </div>
+
+            {result.failures.length > 0 && <div className="elig-fail-list">
+              <h2><AlertTriangle size={18}/> Points à régulariser</h2>
+              {result.failures.map((d) => <div className="elig-fail-item" key={d.q.id}><strong>{d.q.id.toUpperCase()} — {d.q.title}</strong><p>{d.q.failText}</p></div>)}
+            </div>}
+
+            {result.manual.map((d) => <div className="elig-manual-result" key={d.q.id}><Info size={18}/><p><strong>Évaluation manuelle — {d.q.title} :</strong> « {answerLabel(d.q, d.a)} ». Notre équipe en discutera avec vous en entretien.</p></div>)}
+
+            <div className="elig-recap">
+              <h2>Récapitulatif de vos réponses</h2>
+              <ul>{result.details.map((d) => <li key={d.q.id} className={!d.q.manual && !d.ok ? "bad" : ""}>
+                <span className="elig-recap-icon">{d.q.manual ? <Info size={14}/> : d.ok ? <CheckCircle2 size={14}/> : <X size={14}/>}</span>
+                <div><strong>{d.q.id.toUpperCase()} — {d.q.title}</strong><p>{answerLabel(d.q, d.a)}</p></div>
+              </li>)}</ul>
+            </div>
+
+            <div className="elig-actions">
+              <a className="btn btn-whatsapp" href={resultWaLink} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Envoyer mon résultat sur WhatsApp</a>
+              <button className="btn btn-outline" onClick={restart}><RotateCcw size={15}/> Refaire le test</button>
+              <Link className="btn btn-outline" to="/programme-canada">Voir le programme</Link>
+            </div>
+            <div className="dept-notice elig-notice"><Info size={19}/><p>{eligibilityDisclaimer}</p></div>
+          </div>
+        </section>
+      </>}
+    </main>
+    <Footer/>
+    <a className="floating-whatsapp" href={resultWaLink} target="_blank" rel="noreferrer" aria-label="Contacter sur WhatsApp"><MessageCircle/><span>Contactez-nous<br/>sur WhatsApp</span></a>
   </>;
 }
