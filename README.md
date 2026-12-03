@@ -1,6 +1,12 @@
 # NANNIN GROUP — Site vitrine React
 
-Site vitrine responsive inspiré de la maquette fournie, réalisé avec React JS, Vite et CSS personnalisé (JSX, sans TypeScript).
+Site vitrine responsive réalisé avec React JS, Vite et CSS personnalisé (JSX, sans TypeScript).
+
+## Direction visuelle
+
+Le site utilise une identité **moderne et dynamique** : fonds navy profonds, bleu électrique, corail et or discret, typographies `Space Grotesk` (titres) et `Manrope` (texte). Le hero sombre, la grille « bento » des départements, les cartes flottantes et les icônes Lucide structurent l’ensemble. La navigation principale est simplifiée : Accueil, À propos, Départements, Programme Canada, Contact et un bouton Devis.
+
+Les styles historiques restent en début de `src/styles.css` ; le bloc « Refonte 2026 » en fin de fichier contient le système visuel actuel et ses adaptations responsive. Toute nouvelle règle doit être ajoutée après ce bloc pour rester prioritaire.
 
 ## Lancer le projet
 

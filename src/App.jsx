@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
-import { Menu, X, Phone, Mail, MapPin, Facebook, Linkedin, Youtube, ArrowRight, ArrowLeft, Plane, MessageCircle, ChevronDown, Send, CheckCircle2, ClipboardCheck, Info, Sparkles, AlertTriangle, RotateCcw } from "lucide-react";
+import { Menu, X, Phone, Mail, MapPin, Facebook, Linkedin, Youtube, ArrowRight, ArrowLeft, ArrowUpRight, Plane, MessageCircle, ChevronDown, Send, CheckCircle2, ClipboardCheck, Info, Sparkles, AlertTriangle, RotateCcw, Globe2, Car, FileCheck2, Briefcase, Layers3, HeartHandshake, ShieldCheck } from "lucide-react";
 import { departments, values } from "./data";
 import { canadaProgram, canadaHeroImage } from "./canadaData";
 import { eligibilityQuestions, eligibilityDisclaimer } from "./eligibilityData";
@@ -8,20 +8,34 @@ import { eligibilityQuestions, eligibilityDisclaimer } from "./eligibilityData";
 const waNumber = "22996895780"; // Numéro WhatsApp officiel : +229 96 89 57 80 (format international sans « + » pour wa.me).
 const whatsappLink = `https://wa.me/${waNumber}?text=${encodeURIComponent("Bonjour NANNIN GROUP, je souhaite obtenir des informations.")}`;
 
+const departmentIcons = {
+  "nan-nin-travel": Plane,
+  "mobilite-internationale": Globe2,
+  "nan-nin-auto-ecole": Car,
+  "nan-nin-assistance": FileCheck2,
+  "nan-nin-services-b2b": Briefcase
+};
+
+const valueIcons = [Layers3, HeartHandshake, ShieldCheck, Globe2];
+
 function Header() {
   const [open, setOpen] = useState(false);
   const [lang, setLang] = useState("Français");
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
+  const isCanada = pathname.startsWith("/programme-canada");
+
   return <>
     <div className="topbar">
       <div className="container topbar-inner">
         <div className="top-contact">
+          <span className="top-label"><i className="status-dot"/> Cabinet multiservices · Cotonou, Bénin</span>
           <a href="tel:+22996591818"><Phone size={13}/> +229 96 59 18 18</a>
           <a href="mailto:contact@nanningroup.com"><Mail size={13}/> contact@nanningroup.com</a>
-          <a href="mailto:mobility@nanningroup.com"><Mail size={13}/> mobility@nanningroup.com</a>
-          <span><MapPin size={13}/> Cotonou, Bénin</span>
         </div>
         <div className="top-right">
-          <button className="language" onClick={() => setLang(lang === "Français" ? "English" : "Français")}>{lang === "Français" ? "🇫🇷 Français" : "🇬🇧 English"} <ChevronDown size={12}/></button>
+          <button className="language" onClick={() => setLang(lang === "Français" ? "English" : "Français")}>{lang === "Français" ? "FR" : "EN"} <ChevronDown size={12}/></button>
+          <span className="top-divider"/>
           <a aria-label="Facebook" href="#social"><Facebook size={14}/></a>
           <a aria-label="LinkedIn" href="#social"><Linkedin size={14}/></a>
           <a aria-label="YouTube" href="#social"><Youtube size={14}/></a>
@@ -36,14 +50,12 @@ function Header() {
         </Link>
         <button className="mobile-menu" onClick={() => setOpen(!open)} aria-label="Ouvrir le menu">{open ? <X/> : <Menu/>}</button>
         <nav className={open ? "nav open" : "nav"}>
-          <Link className="active" to="/#accueil" onClick={() => setOpen(false)}>Accueil</Link>
+          <Link className={isHome ? "active" : ""} to="/#accueil" onClick={() => setOpen(false)}>Accueil</Link>
           <Link to="/#apropos" onClick={() => setOpen(false)}>À propos</Link>
-          <Link to="/#pourquoi" onClick={() => setOpen(false)}>Pourquoi nous ?</Link>
-          <Link to="/#departements" onClick={() => setOpen(false)}>Nos départements <ChevronDown size={12}/></Link>
-          <Link to="/#partenaires" onClick={() => setOpen(false)}>Nos partenaires</Link>
-          <Link to="/#actualites" onClick={() => setOpen(false)}>Actualités</Link>
-          <Link to="/#devis" onClick={() => setOpen(false)}>Demander un devis</Link>
+          <Link to="/#departements" onClick={() => setOpen(false)}>Départements</Link>
+          <Link className={isCanada ? "active" : ""} to="/programme-canada" onClick={() => setOpen(false)}>Programme Canada</Link>
           <Link to="/#contact" onClick={() => setOpen(false)}>Contact</Link>
+          <Link className="nav-cta" to="/#devis" onClick={() => setOpen(false)}>Demander un devis <ArrowUpRight size={14}/></Link>
         </nav>
       </div>
     </header>
@@ -55,18 +67,32 @@ function Hero() {
     <div className="hero-bg"></div>
     <div className="container hero-content">
       <div className="hero-copy">
-        <span className="eyebrow">UN GROUPE • CINQ EXPERTISES</span>
-        <h1>NANNIN GROUP</h1>
-        <h2>L’avenir se construit<br/><em>avec vous.</em></h2>
-        <p>Un groupe multiservices au service de vos projets de voyage, d’études, de mobilité et de réussite.</p>
+        <span className="hero-kicker"><i className="status-dot"/> Groupe multiservices · Cotonou</span>
+        <h1>Vos projets,<br/><em>sans frontières.</em></h1>
+        <p>Voyage, mobilité internationale, formation, démarches et solutions B2B : cinq expertises réunies pour faire avancer vos ambitions.</p>
         <div className="hero-actions">
-          <a className="btn btn-red" href="#departements"><Plane size={16}/> Découvrir nos services <ArrowRight size={16}/></a>
-          <a className="btn btn-outline" href={whatsappLink} target="_blank" rel="noreferrer"><MessageCircle size={17} className="whatsapp"/> Nous contacter</a>
+          <a className="btn btn-primary" href="#departements">Explorer nos départements <ArrowRight size={16}/></a>
+          <a className="btn btn-ghost" href={whatsappLink} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Parler à un conseiller</a>
         </div>
-        <div className="hero-trust"><span><b>5</b> départements</span><i></i><span>Un seul partenaire pour vos projets</span></div>
+        <div className="hero-proof">
+          <div><strong>5</strong><span>départements</span></div>
+          <div><strong>1</strong><span>interlocuteur unique</span></div>
+          <div><strong>BJ</strong><span>ancrage local, vision internationale</span></div>
+        </div>
+      </div>
+      <div className="hero-visual" aria-hidden="true">
+        <div className="hero-photo"><img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=85" alt=""/></div>
+        <div className="hero-card hero-card-top"><span className="hero-card-icon"><Globe2 size={18}/></span><div><strong>Mobilité internationale</strong><span>Canada · Campus France · Dubaï</span></div></div>
+        <div className="hero-card hero-card-bottom"><strong>5</strong><div><span>départements</span><small>Un seul partenaire</small></div></div>
       </div>
     </div>
-    <div className="hero-wave"></div>
+    <div className="hero-band"><div className="container hero-band-inner">
+      <span>Billetterie &amp; voyages</span><i/>
+      <span>Mobilité internationale</span><i/>
+      <span>Auto-école</span><i/>
+      <span>Assistance administrative</span><i/>
+      <span>Solutions B2B</span>
+    </div></div>
   </section>;
 }
 
@@ -78,8 +104,8 @@ function About() {
         <div className="about-badge"><strong>5</strong><span>départements<br/>à votre service</span></div>
       </div>
       <div className="about-copy">
-        <span className="eyebrow">QUI SOMMES-NOUS ?</span>
-        <h2>À propos de <em>NAN NIN GROUP</em></h2>
+        <span className="eyebrow">QUI SOMMES-NOUS</span>
+        <h2>Un groupe. Cinq expertises.<br/><em>Une même exigence.</em></h2>
         <p>Basé à Cotonou, au Bénin, NAN NIN GROUP est un groupe multiservices dédié à vos projets de voyage, d’études, de mobilité et de formation. Cinq expertises complémentaires réunies au sein d’un même partenaire de confiance, au service de votre réussite.</p>
         <h3 className="about-vision-title">5 départements, une vision commune</h3>
         <p className="about-vision-text">Faciliter les voyages, recruter et accompagner la mobilité, former, simplifier les démarches et assister à la création, à la gestion et au développement des entreprises.</p>
@@ -89,6 +115,11 @@ function About() {
           <li>Des solutions professionnelles et des partenariats B2B</li>
           <li>Un ancrage local fort et un rayonnement international</li>
         </ul>
+        <div className="about-stats">
+          <div><strong>5</strong><span>départements</span></div>
+          <div><strong>1</strong><span>interlocuteur dédié</span></div>
+          <div><strong>BJ</strong><span>vers l’international</span></div>
+        </div>
         <div className="about-actions">
           <a className="btn btn-red" href="#departements">Nos départements <ArrowRight size={15}/></a>
           <a className="btn btn-outline" href="#devis">Demander un devis</a>
@@ -101,12 +132,15 @@ function About() {
 function Departments() {
   return <section className="section departments" id="departements">
     <div className="container">
-      <div className="section-heading"><span></span><div><h2>Nos 5 départements</h2><p>Une offre complète pour tous vos projets</p></div><span></span></div>
+      <div className="section-heading"><span></span><div><span className="eyebrow">NOS EXPERTISES</span><h2>Cinq départements, une seule adresse</h2><p>Une offre complète pour tous vos projets, au Bénin comme à l’international.</p></div><span></span></div>
       <div className="department-grid">
-        {departments.map((d) => <article className="department-card" key={d.number}>
-          <div className="department-image"><img src={d.image} alt={d.title}/><span className="department-icon">{d.icon}</span><span className="department-number">{d.number}</span></div>
-          <div className="department-body"><small>{d.subtitle}</small><h3>{d.title}</h3><p>{d.description}</p><Link to={"/departements/" + d.slug}>En savoir plus <ArrowRight size={15}/></Link></div>
-        </article>)}
+        {departments.map((d) => {
+          const Icon = departmentIcons[d.slug] || Sparkles;
+          return <article className="department-card" key={d.number}>
+            <div className="department-image"><img src={d.image} alt={d.title}/><span className="department-icon"><Icon size={20}/></span><span className="department-number">{d.number}</span></div>
+            <div className="department-body"><small>{d.subtitle}</small><h3>{d.title}</h3><p>{d.description}</p><Link to={"/departements/" + d.slug}><span>Découvrir</span><ArrowUpRight size={16}/></Link></div>
+          </article>;
+        })}
       </div>
     </div>
   </section>;
@@ -114,10 +148,19 @@ function Departments() {
 
 function WhyUs() {
   return <section className="why-section" id="pourquoi">
-    <div className="container why-inner">
-      <div className="why-title"><h2>Pourquoi<br/>nous <em>choisir ?</em></h2><div className="gold-line"></div></div>
-      <div className="why-values">{values.map((v,i)=><div className="value" key={i}><div className="value-icon">{v.icon}</div><h3>{v.title}</h3><p>{v.text}</p></div>)}</div>
-      <div className="why-cta"><small>Votre partenaire de confiance</small><strong>au Bénin et à l’international.</strong><a className="btn btn-red" href="#devis">Demander un devis <ArrowRight size={15}/></a></div>
+    <div className="container">
+      <div className="why-head">
+        <div>
+          <span className="eyebrow light">POURQUOI NAN NIN GROUP</span>
+          <h2>Une exécution sérieuse.<br/><em>Une énergie nouvelle.</em></h2>
+        </div>
+        <p>Nous combinons proximité locale, rigueur administrative et réseau international pour transformer vos projets en résultats concrets.</p>
+      </div>
+      <div className="why-values">{values.map((v,i)=>{
+        const Icon = valueIcons[i] || Sparkles;
+        return <div className="value" key={i}><span className="value-index">0{i+1}</span><div className="value-icon"><Icon size={21}/></div><h3>{v.title}</h3><p>{v.text}</p></div>;
+      })}</div>
+      <div className="why-cta"><div><small>Votre partenaire de confiance</small><strong>au Bénin et à l’international.</strong></div><a className="btn btn-light" href="#devis">Demander un devis <ArrowRight size={15}/></a></div>
     </div>
   </section>;
 }
@@ -125,19 +168,19 @@ function WhyUs() {
 function Partners() {
   const partners = ["AIR FRANCE", "Canada", "Campus France", "BÉNIN RÉVÉLÉ", "ANIP", "Google"];
   return <section className="section partners" id="partenaires"><div className="container">
-    <div className="section-heading"><span></span><div><h2>Nos partenaires</h2><p>Un réseau au service de vos ambitions</p></div><span></span></div>
-    <div className="partner-row">{partners.map((p,i)=><div className={`partner-logo partner-${i}`} key={p}>{p}</div>)}</div>
-    <p className="partner-note">Logos illustratifs à remplacer ou valider avant publication.</p>
+    <div className="section-heading"><span></span><div><span className="eyebrow">ÉCOSYSTÈME</span><h2>Un réseau qui ouvre des portes</h2><p>Des références et des partenaires au service de vos ambitions.</p></div><span></span></div>
+    <div className="partner-row">{partners.map((p,i)=><div className={`partner-logo partner-${i}`} key={p}><span>{String(i+1).padStart(2,"0")}</span>{p}</div>)}</div>
+    <p className="partner-note">Logos et mentions présentés à titre d’illustration, à confirmer avant publication.</p>
   </div></section>;
 }
 
 function TestimonialsNews() {
   return <section className="section testimonial-news" id="actualites"><div className="container two-column">
-    <div><div className="section-heading left"><span></span><h2>Témoignages</h2></div>
+    <div><div className="section-heading left"><span></span><div><span className="eyebrow">TÉMOIGNAGES</span><h2>Ils nous font confiance</h2></div></div>
       <div className="testimonial-card"><div className="avatar">A</div><div><b className="quote">“</b><p>Une équipe attentive et professionnelle, à l’écoute de mes besoins. Je recommande NAN NIN GROUP !</p><strong>— Client accompagné</strong></div></div>
     </div>
-    <div><div className="section-heading left"><h2>Actualités</h2><a href="#contact">Nous contacter →</a></div>
-      <article className="news-card"><img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=600&q=80" alt="Avion en vol"/><div><small>À LA UNE</small><h3>De nouvelles opportunités pour vos projets à l’international</h3><p>Contactez notre équipe pour découvrir nos services et bénéficier d’un accompagnement.</p><a href="#contact">En savoir plus <ArrowRight size={14}/></a></div></article>
+    <div><div className="section-heading left"><div><span className="eyebrow">À LA UNE</span><h2>Actualités</h2></div><a href="#contact">Nous contacter <ArrowRight size={13}/></a></div>
+      <article className="news-card"><img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=600&q=80" alt="Avion en vol"/><div><small>INTERNATIONAL</small><h3>De nouvelles opportunités pour vos projets à l’international</h3><p>Contactez notre équipe pour découvrir nos services et bénéficier d’un accompagnement.</p><a href="#contact">En savoir plus <ArrowRight size={14}/></a></div></article>
     </div>
   </div></section>;
 }
@@ -154,19 +197,23 @@ function QuoteContact() {
     setSent(true);
   };
   return <section className="contact-section" id="devis"><div className="container contact-grid">
-    <div className="contact-copy"><span className="eyebrow">PARLONS DE VOTRE PROJET</span><h2>Construisons<br/><em>l’avenir ensemble.</em></h2><p>Vous avez un projet de voyage, d’études, de formation ou besoin d’une assistance ? Notre équipe est à votre écoute.</p>
-      <div className="contact-detail"><Mail/><div><small>Email général</small><a href="mailto:contact@nanningroup.com">contact@nanningroup.com</a></div></div>
-      <div className="contact-detail"><Mail/><div><small>Email mobilité</small><a href="mailto:mobility@nanningroup.com">mobility@nanningroup.com</a></div></div>
-      <div className="contact-detail"><Phone/><div><small>Bureau</small><a href="tel:+22996591818">+229 96 59 18 18</a></div></div>
-      <div className="contact-detail"><MapPin/><div><small>Adresse</small><strong>Cotonou, Bénin</strong></div></div>
-      <a className="btn btn-outline light" href={whatsappLink} target="_blank" rel="noreferrer"><MessageCircle className="whatsapp"/> Écrire sur WhatsApp</a>
+    <div className="contact-copy"><span className="eyebrow light">PARLONS DE VOTRE PROJET</span><h2>Construisons<br/><em>l’avenir ensemble.</em></h2><p>Vous avez un projet de voyage, d’études, de formation ou besoin d’une assistance ? Notre équipe est à votre écoute.</p>
+      <div className="contact-details">
+        <div className="contact-detail"><Mail/><div><small>Email général</small><a href="mailto:contact@nanningroup.com">contact@nanningroup.com</a></div></div>
+        <div className="contact-detail"><Mail/><div><small>Email mobilité</small><a href="mailto:mobility@nanningroup.com">mobility@nanningroup.com</a></div></div>
+        <div className="contact-detail"><Phone/><div><small>Bureau</small><a href="tel:+22996591818">+229 96 59 18 18</a></div></div>
+        <div className="contact-detail"><MapPin/><div><small>Adresse</small><strong>Cotonou, Bénin</strong></div></div>
+      </div>
+      <a className="btn btn-ghost" href={whatsappLink} target="_blank" rel="noreferrer"><MessageCircle/> Écrire sur WhatsApp</a>
     </div>
-    <form className="quote-form" onSubmit={submit} id="contact"><h3>Demander un devis</h3><p>Décrivez-nous votre besoin, nous vous répondrons.</p>
-      <label>Nom complet<input name="name" required placeholder="Votre nom"/></label>
-      <label>Email<input name="email" type="email" required placeholder="vous@exemple.com"/></label>
+    <form className="quote-form" onSubmit={submit} id="contact"><div className="form-head"><span className="form-kicker">DEVIS GRATUIT</span><h3>Parlez-nous de votre projet</h3><p>Décrivez votre besoin, nous vous répondrons avec une proposition adaptée.</p></div>
+      <div className="form-row">
+        <label>Nom complet<input name="name" required autoComplete="name" placeholder="Votre nom"/></label>
+        <label>Email<input name="email" type="email" required autoComplete="email" placeholder="vous@exemple.com"/></label>
+      </div>
       <label>Département<select name="service" defaultValue={selectedService}><option value="" disabled>Choisir un service</option>{departments.map(d=><option key={d.number}>{d.title}</option>)}</select></label>
       <label>Votre message<textarea name="message" required rows="4" placeholder="Parlez-nous de votre projet..."/></label>
-      <button className="btn btn-red submit-btn" type="submit"><Send size={16}/> Envoyer ma demande</button>
+      <button className="btn btn-primary submit-btn" type="submit"><Send size={16}/> Envoyer ma demande</button>
       {sent && <small className="form-note">Votre application email va s’ouvrir pour envoyer la demande.</small>}
       <small className="form-note">Le formulaire ouvre votre logiciel de messagerie. Un système d’envoi automatique pourra être connecté ultérieurement.</small>
     </form>
@@ -176,7 +223,13 @@ function QuoteContact() {
 function Footer() {
   return <footer className="footer">
     <div className="container footer-main">
-      <div className="footer-brand"><div className="brand-mark"><img src="/logo.jpeg" alt="Logo NAN NIN GROUP"/></div><div><strong>NAN NIN <b>GROUP</b></strong><small>L’avenir se construit avec vous.</small></div><p>Un groupe multiservices pour accompagner vos ambitions au Bénin et à l’international.</p></div>
+      <div className="footer-brand">
+        <div className="brand">
+          <div className="brand-mark"><img src="/logo.jpeg" alt="Logo NAN NIN GROUP"/></div>
+          <div><strong>NAN NIN <b>GROUP</b></strong><small>L’avenir se construit avec vous.</small></div>
+        </div>
+        <p>Un groupe multiservices pour accompagner vos ambitions au Bénin et à l’international.</p>
+      </div>
       <div><h4>Nos coordonnées</h4><a href="tel:+22996591818"><Phone size={14}/> Bureau : +229 96 59 18 18</a><a href={whatsappLink} target="_blank" rel="noreferrer"><MessageCircle size={14}/> WhatsApp : +229 96 89 57 80</a><a href="mailto:contact@nanningroup.com"><Mail size={14}/> contact@nanningroup.com</a><a href="mailto:mobility@nanningroup.com"><Mail size={14}/> mobility@nanningroup.com</a><p><MapPin size={14}/> Cotonou, Bénin</p></div>
       <div><h4>Liens utiles</h4><Link to="/#apropos">À propos</Link><Link to="/#departements">Nos départements</Link><Link to="/programme-canada">Programme Canada</Link><Link to="/programme-canada/eligibilite">Test d’éligibilité Canada</Link><Link to="/#partenaires">Nos partenaires</Link><Link to="/#devis">Demander un devis</Link></div>
       <div id="social"><h4>Suivez-nous</h4><div className="socials"><a href="#social"><Facebook/></a><a href="#social"><Linkedin/></a><a href="#social"><Youtube/></a><a href={whatsappLink} target="_blank" rel="noreferrer"><MessageCircle/></a></div></div>
@@ -220,16 +273,17 @@ export function DepartmentPage() {
           <p className="dept-subtitle">{department.subtitle}</p>
           <p className="dept-lead">{department.presentation}</p>
           <div className="dept-hero-actions">
-            <Link className="btn btn-red" to={quoteLink}><Send size={16}/> Demander un devis</Link>
-            <a className="btn btn-whatsapp" href={departmentWhatsapp} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Contacter ce département</a>
+            <Link className="btn btn-primary" to={quoteLink}><Send size={16}/> Demander un devis</Link>
+            <a className="btn btn-ghost" href={departmentWhatsapp} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Contacter ce département</a>
           </div>
+          <div className="dept-hero-meta"><span><MapPin size={14}/> Cotonou, Bénin</span><span><CheckCircle2 size={14}/> Accompagnement personnalisé</span><span><ShieldCheck size={14}/> Informations claires et transparentes</span></div>
         </div>
       </section>
 
       <section className="section dept-intro">
         <div className="container dept-intro-grid">
           <div>
-            <div className="section-heading left"><span></span><h2>Présentation</h2></div>
+            <div className="section-heading left"><span></span><div><span className="eyebrow">LE DÉPARTEMENT</span><h2>Présentation</h2></div></div>
             <p className="dept-text">{department.presentation}</p>
             <p className="dept-text">Au sein de NANNIN GROUP, ce département s’appuie sur une équipe attentive et sur un réseau de partenaires fiables pour vous offrir un accompagnement clair, personnalisé et sécurisé.</p>
             {department.notice && <div className="dept-notice"><Info size={18}/><p>{department.notice}</p></div>}
@@ -243,7 +297,7 @@ export function DepartmentPage() {
 
       <section className="section dept-services">
         <div className="container">
-          <div className="section-heading"><span></span><div><h2>Nos services détaillés</h2><p>{department.subtitle}</p></div><span></span></div>
+          <div className="section-heading"><span></span><div><span className="eyebrow">CE QUE NOUS FAISONS</span><h2>Nos services détaillés</h2><p>{department.subtitle}</p></div><span></span></div>
           <div className="service-grid">
             {department.services.map((service, i) => <article className="service-card" key={i}>
               <span className="service-index">{String(i + 1).padStart(2, "0")}</span>
@@ -269,7 +323,7 @@ export function DepartmentPage() {
 
       <section className="section dept-advantages">
         <div className="container">
-          <div className="section-heading"><span></span><div><h2>Vos avantages</h2><p>Pourquoi nous confier votre projet ?</p></div><span></span></div>
+          <div className="section-heading"><span></span><div><span className="eyebrow">VOS AVANTAGES</span><h2>Pourquoi nous confier votre projet ?</h2><p>Une approche claire, du premier échange au suivi.</p></div><span></span></div>
           <div className="advantage-list">
             {department.advantages.map((advantage, i) => <div className="advantage" key={i}><CheckCircle2 size={20}/><span>{advantage}</span></div>)}
           </div>
@@ -278,7 +332,7 @@ export function DepartmentPage() {
 
       <section className="section dept-conditions">
         <div className="container">
-          <div className="section-heading"><span></span><div><h2>Conditions d’accès aux prestations</h2><p>Les informations à prévoir pour bien démarrer</p></div><span></span></div>
+          <div className="section-heading"><span></span><div><span className="eyebrow">AVANT DE DÉMARRER</span><h2>Conditions d’accès aux prestations</h2><p>Les informations à prévoir pour bien démarrer</p></div><span></span></div>
           <ul className="condition-list">
             {department.conditions.map((condition, i) => <li key={i}><ClipboardCheck size={19}/><span>{condition}</span></li>)}
           </ul>
@@ -331,7 +385,7 @@ export function CanadaPage() {
 
       <section className="section">
         <div className="container">
-          <div className="section-heading"><span></span><div><h2>{p.mission.title}</h2><p>{p.mission.label}</p></div><span></span></div>
+          <div className="section-heading"><span></span><div><span className="eyebrow">NOTRE MISSION</span><h2>{p.mission.title}</h2><p>{p.mission.label}</p></div><span></span></div>
           <div className="canada-prose"><p>{p.mission.p1}</p><p>{p.mission.p2}</p></div>
           <div className="canada-cards">{p.mission.cards.map((c) => <article className="canada-card" key={c.t}><span className="canada-card-icon">{c.icon}</span><h3>{c.t}</h3><p>{c.d}</p></article>)}</div>
         </div>
@@ -339,7 +393,7 @@ export function CanadaPage() {
 
       <section className="section dept-services">
         <div className="container">
-          <div className="section-heading"><span></span><div><h2>{p.eligible.title}</h2><p>{p.eligible.label} — {p.eligible.subtitle}</p></div><span></span></div>
+          <div className="section-heading"><span></span><div><span className="eyebrow">PROFILS RECHERCHÉS</span><h2>{p.eligible.title}</h2><p>{p.eligible.label} — {p.eligible.subtitle}</p></div><span></span></div>
           <div className="profile-grid">{p.eligible.profiles.map((pr) => <article className="profile-card" key={pr.code}><span className="profile-code">{pr.code}</span><h3>{pr.role}</h3><ul>{pr.points.map((pt, i) => <li key={i}>{pt}</li>)}</ul></article>)}</div>
           <div className="canada-checklist"><h3><ClipboardCheck size={18}/> {p.eligible.checklist.t}</h3><ul className="condition-list">{p.eligible.checklist.items.map((it, i) => <li key={i}><CheckCircle2 size={18}/><span>{it}</span></li>)}</ul></div>
         </div>
@@ -347,14 +401,14 @@ export function CanadaPage() {
 
       <section className="section">
         <div className="container">
-          <div className="section-heading"><span></span><div><h2>{p.process.title}</h2><p>{p.process.label}</p></div><span></span></div>
+          <div className="section-heading"><span></span><div><span className="eyebrow">LE PARCOURS</span><h2>{p.process.title}</h2><p>{p.process.label}</p></div><span></span></div>
           <div className="process-list">{p.process.steps.map((s) => <article className="process-step" key={s.n}><span className="process-number">{s.n}</span><div><h3>{s.t}</h3><p>{s.d}</p></div><span className="process-dur">{s.dur}</span></article>)}</div>
         </div>
       </section>
 
       <section className="section dept-advantages">
         <div className="container">
-          <div className="section-heading"><span></span><div><h2>{p.doDont.title}</h2><p>Nos engagements</p></div><span></span></div>
+          <div className="section-heading"><span></span><div><span className="eyebrow">TRANSPARENCE</span><h2>{p.doDont.title}</h2><p>Nos engagements</p></div><span></span></div>
           <div className="do-dont-grid">
             <div><h3 className="do-title">✓ Ce que nous faisons</h3><ul className="do-dont-list">{p.doDont.do.map((x, i) => <li key={i}><CheckCircle2 size={18}/><span>{x}</span></li>)}</ul></div>
             <div><h3 className="dont-title">✕ Ce que nous ne faisons pas</h3><ul className="do-dont-list">{p.doDont.dont.map((x, i) => <li key={i}><X size={18}/><span>{x}</span></li>)}</ul></div>
@@ -364,7 +418,7 @@ export function CanadaPage() {
 
       <section className="section">
         <div className="container">
-          <div className="section-heading"><span></span><div><h2>{p.partners.title}</h2><p>{p.partners.label}</p></div><span></span></div>
+          <div className="section-heading"><span></span><div><span className="eyebrow">EMPLOYEURS</span><h2>{p.partners.title}</h2><p>{p.partners.label}</p></div><span></span></div>
           <p className="canada-note">{p.partners.note}</p>
           <div className="employer-grid">{p.partners.list.map((e) => <article className="employer-card" key={e.name}><h3>{e.name}</h3><p>{e.loc}</p><small>{e.sector}</small><span>CNP {e.need}</span></article>)}</div>
         </div>
@@ -372,7 +426,7 @@ export function CanadaPage() {
 
       <section className="section dept-services">
         <div className="container">
-          <div className="section-heading"><span></span><div><h2>{p.cv.title}</h2><p>{p.cv.label}</p></div><span></span></div>
+          <div className="section-heading"><span></span><div><span className="eyebrow">PRÉPARATION</span><h2>{p.cv.title}</h2><p>{p.cv.label}</p></div><span></span></div>
           <p className="canada-note">{p.cv.p}</p>
           <div className="service-grid">{p.cv.template.map((t, i) => <article className="service-card" key={i}><span className="service-index">{String(i + 1).padStart(2, "0")}</span><p>{t}</p></article>)}</div>
           <h3 className="canada-subtitle">Préparation</h3>
@@ -388,7 +442,7 @@ export function CanadaPage() {
 
       <section className="section dept-services">
         <div className="container">
-          <div className="section-heading"><span></span><div><h2>{p.faq.title}</h2><p>{p.faq.label}</p></div><span></span></div>
+          <div className="section-heading"><span></span><div><span className="eyebrow">FAQ</span><h2>{p.faq.title}</h2><p>{p.faq.label}</p></div><span></span></div>
           <div className="faq-list">{p.faq.items.map((f, i) => <details className="faq-item" key={i}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
         </div>
       </section>
@@ -507,7 +561,7 @@ export function EligibilityPage() {
   };
 
   const choiceGroup = (legend, field) => <div className="elig-choice-wrap">
-    {legend && <span className=" elig-legend">{legend}</span>}
+    {legend && <span className="elig-legend">{legend}</span>}
     <div className="elig-choice-group">
       {[["yes", "Oui"], ["no", "Non"]].map(([value, label]) => {
         const selected = field ? current?.[field] === value : current === value;
@@ -536,7 +590,7 @@ export function EligibilityPage() {
         </section>
         <section className="section">
           <div className="container">
-            <div className="section-heading"><span></span><div><h2>Comment ça marche ?</h2><p>10 questions, environ 5 minutes</p></div><span></span></div>
+            <div className="section-heading"><span></span><div><span className="eyebrow">LE PRINCIPE</span><h2>Comment ça marche ?</h2><p>10 questions, environ 5 minutes</p></div><span></span></div>
             <div className="canada-cards">
               <article className="canada-card"><span className="canada-card-icon">1</span><h3>Répondez honnêtement</h3><p>Chaque réponse est vérifiée automatiquement. Les critères bloquants sont signalés immédiatement.</p></article>
               <article className="canada-card"><span className="canada-card-icon">2</span><h3>Recevez un résultat indicatif</h3><p>Un résumé clair de votre profil, avec les points à régulariser avant toute suite.</p></article>
